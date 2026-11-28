@@ -1,0 +1,496 @@
+```html
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f3f1e8">
+<title>Шість дошок — шахова лабораторія</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@400;500;600&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f3f1e8;--ink:#242924;--muted:#72776e;--line:#d5d7cb;--yellow:#edce69;--gray:#e2e5de;--red:#b52e3f;--blue:#255eb3;--green:#416b4a;--display:'Unbounded',sans-serif;--body:'Manrope',sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:14px}
+button,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+button:disabled{cursor:default;opacity:.35}
+button{touch-action:manipulation}
+.shell{max-width:1450px;margin:auto;padding:38px clamp(18px,4vw,65px) 60px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:20px;border-bottom:1px solid var(--line);padding-bottom:22px}
+.brand{font-family:var(--display);font-size:14px;display:flex;align-items:center;gap:10px}
+.logo{width:24px;height:24px;display:grid;grid-template-columns:1fr 1fr;transform:rotate(-8deg)}
+.logo i{background:var(--ink)}.logo i:nth-child(2),.logo i:nth-child(3){background:var(--yellow)}
+.save{display:flex;gap:8px;align-items:center;font-size:11px;color:var(--muted)}
+.dot{width:7px;height:7px;background:var(--green);border-radius:50%}
+.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:25px;margin:28px 0}
+.eyebrow{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:10px}
+h1{font-family:var(--display);font-size:clamp(24px,3vw,39px);font-weight:500;letter-spacing:-.055em;margin:0;line-height:1.25}
+h1 span{color:var(--green)}
+.subtitle{margin:12px 0 0;color:var(--muted);font-size:12px;line-height:1.7}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}
+.tool{background:transparent;border:1px solid var(--line);border-radius:6px;padding:11px 14px;font-size:11px;font-weight:700;transition:background .2s,transform .2s}
+.tool:hover{background:#e7e7dc;transform:translateY(-2px)}
+.tool:active{transform:translateY(1px)}
+.tool.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tool.primary:hover{background:var(--green)}
+.legend{display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--line);padding:14px 0 18px;font-size:10px;color:var(--muted)}
+.legend-group{display:flex;gap:18px;align-items:center}
+.legend-group span{display:flex;align-items:center;gap:6px}
+.swatch{width:8px;height:8px;border-radius:50%;display:inline-block}
+.boards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:27px 32px}
+.board-panel{min-width:0;animation:arrive .6s both;animation-delay:calc(var(--index)*70ms)}
+.board-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.board-name{display:flex;align-items:baseline;gap:9px;min-width:0}
+.index{font-family:var(--display);font-size:10px;color:var(--muted)}
+.name{font-size:12px;font-weight:800;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rename{background:none;border:0;padding:0;text-align:left;color:inherit}
+.rename:hover{color:var(--green)}
+.board-actions{display:flex;gap:4px}
+.icon-button{border:0;background:transparent;width:27px;height:27px;border-radius:4px;color:var(--muted);display:grid;place-items:center;transition:background .2s,color .2s}
+.icon-button:hover{background:#dedfd3;color:var(--ink)}
+.icon-button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.board-wrap{position:relative;border:1px solid #b7baa9;box-shadow:0 4px 0 #dcded3;border-radius:3px;overflow:hidden;background:var(--gray)}
+.chessboard{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1}
+.square{border:0;padding:0;position:relative;display:flex;justify-content:center;align-items:center;aspect-ratio:1;background:var(--gray);color:var(--ink);border-radius:0;min-width:0}
+.square.yellow{background:var(--yellow)}
+.square:hover{box-shadow:inset 0 0 0 2px #24292440}
+.square.last:before{content:"";position:absolute;inset:0;background:#55775022;pointer-events:none}
+.square.selected{box-shadow:inset 0 0 0 3px var(--green);background:#b8cb9a}
+.square.check{background:#e69b84}
+.piece{font-family:'Noto Sans Symbols 2',sans-serif;font-size:clamp(24px,3.1vw,46px);line-height:1;transform:translateY(-2%);position:relative;z-index:1;filter:drop-shadow(0 1px 0 #ffffff9c);pointer-events:none}
+.piece.w{color:var(--red)}.piece.b{color:var(--blue)}
+.square.target:after{content:"";width:20%;height:20%;border-radius:50%;background:#416b4a70;position:absolute;z-index:2;pointer-events:none}
+.square.target.capture:after{width:86%;height:86%;border:3px solid #416b4a8a;background:none}
+.coord{position:absolute;font-size:8px;line-height:1;font-weight:800;color:#5d614d;z-index:2;pointer-events:none}
+.coord.file{right:4px;bottom:3px}.coord.rank{left:3px;top:4px}
+.board-bottom{display:flex;justify-content:space-between;gap:5px;align-items:center;padding-top:11px}
+.status{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:700;min-width:0}
+.turn-dot{width:7px;height:7px;border-radius:50%;background:var(--red);flex-shrink:0}
+.turn-dot.blue{background:var(--blue)}
+.history-nav{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.nav-button{height:26px;width:30px;background:transparent;border:1px solid var(--line);border-radius:4px;font-size:17px;line-height:1;color:var(--ink);transition:background .15s}
+.nav-button:not(:disabled):hover{background:var(--yellow)}
+.counter{font-size:9px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:35px;text-align:center}
+.move-line{margin-top:7px;height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:9px}
+.footer{border-top:1px solid var(--line);margin-top:30px;padding-top:16px;display:flex;justify-content:space-between;gap:18px;color:var(--muted);font-size:10px;line-height:1.7}
+.footer strong{color:var(--ink);font-weight:700}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);padding:30px;max-width:560px;width:calc(100% - 36px);max-height:85vh;overflow:auto;box-shadow:0 25px 90px #24292433}
+dialog::backdrop{background:#24292470;backdrop-filter:blur(4px)}
+.dialog-head{display:flex;justify-content:space-between;align-items:center;gap:18px}
+h2{font-family:var(--display);font-size:20px;font-weight:500;letter-spacing:-.04em;margin:0}
+.dialog-close{border:0;background:transparent;color:var(--ink);font-size:24px}
+dialog p,dialog li{font-size:12px;line-height:1.85}
+dialog ul{padding-left:18px}
+.rule-label{font-weight:800;color:var(--green)}
+.promotion-options{display:flex;gap:10px;margin-top:25px;justify-content:center}
+.promotion-options button{font-family:'Noto Sans Symbols 2',sans-serif;font-size:44px;border:1px solid var(--line);background:var(--gray);border-radius:6px;padding:12px;flex:1;color:var(--red)}
+.promotion-options button:hover{background:var(--yellow)}
+.dialog-input{width:100%;border:1px solid var(--line);border-radius:5px;background:#fff9;padding:12px;margin:20px 0;font:inherit}
+.dialog-row{display:flex;justify-content:flex-end;gap:8px}
+.toast{position:fixed;bottom:25px;left:50%;transform:translate(-50%,20px);background:var(--ink);color:var(--paper);padding:12px 20px;border-radius:6px;font-size:12px;opacity:0;transition:.25s;pointer-events:none;z-index:10;max-width:90vw;text-align:center}
+.toast.visible{opacity:1;transform:translate(-50%,0)}
+.overview-title{margin-bottom:12px}
+.overview{display:block}
+.ov-group{margin:0 0 3cm}
+.ov-group:last-child{margin-bottom:0}
+.ov-group .eyebrow{margin-bottom:10px}
+.ov-grid{display:grid;gap:clamp(14px,1.6vw,26px);justify-items:center}
+.ov-cols-6 .ov-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+.ov-cols-2 .ov-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ov-cols-1 .ov-grid{grid-template-columns:1fr}
+.mini{min-width:0;max-width:100%;display:flex;flex-direction:column;gap:6px;container-type:inline-size}
+.ov-cols-6 .mini{width:clamp(84px,13vw,188px)}
+.ov-cols-2 .mini{width:min(calc((100vh - 3cm - 220px)/3),calc(50vw - 96px));width:min(calc((100dvh - 3cm - 220px)/3),calc(50vw - 96px))}
+.ov-cols-1 .mini{width:min(calc(100vh - 3cm - 90px),540px);width:min(calc(100dvh - 3cm - 90px),540px)}
+.mini-head{display:flex;align-items:baseline;gap:7px;min-width:0}
+.mini-head .idx{font-family:var(--display);font-size:10px;color:var(--muted);flex-shrink:0}
+.mini-name{font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1;border:1px solid #b7baa9;border-radius:3px;overflow:hidden;background:var(--gray);box-shadow:0 2px 0 #dcded3}
+.mini-board .square{cursor:pointer}
+.mini-board .piece{font-size:clamp(9px,1.7vw,26px);font-size:11cqw}
+.mini-board .square.target:after{width:26%;height:26%}
+.mini-foot{display:flex;align-items:center;justify-content:center;gap:6px}
+.mini-nav{height:26px;min-width:36px;background:transparent;border:1px solid var(--line);border-radius:4px;font-size:15px;line-height:1;color:var(--ink);transition:background .15s}
+.mini-nav:not(:disabled):hover{background:var(--yellow)}
+.mini-counter{font-size:9px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:44px;text-align:center}
+@keyframes arrive{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:1500px){.shell{max-width:1400px}.boards{max-width:1100px;margin:auto}.piece{font-size:43px}}
+@media(max-width:950px){.boards{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}.piece{font-size:clamp(26px,5vw,47px)}.intro{align-items:flex-start;flex-direction:column}.shell{padding-top:25px}.legend{font-size:9px}}
+@media(max-width:520px){.boards{grid-template-columns:1fr;gap:28px}.piece{font-size:clamp(30px,9vw,49px)}.topline{gap:10px}.brand{font-size:11px}.save{font-size:9px}.legend{flex-direction:column;gap:8px}.footer{flex-direction:column}.intro{margin:24px 0}.toolbar{width:100%}.tool{flex:1;padding:10px}.coord{font-size:9px}.status{font-size:11px}.move-line{font-size:10px}.shell{padding-bottom:50px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+.shell{padding-top:3cm;padding-bottom:3cm}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="topline">
+<div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>ШІСТЬ ДОШОК</div>
+<div class="save" id="save-status" role="status"><span class="dot"></span><span>Пам’ять увімкнено</span></div>
+</header>
+<main>
+<section class="intro" aria-labelledby="title">
+<div>
+<div class="eyebrow">Особиста шахова лабораторія / 01—06</div>
+<h1 id="title">Одна ідея.<br><span>Шість варіантів.</span></h1>
+<p class="subtitle">Людина проти людини. Досліджуйте ходи — кожна дошка має власну історію.</p>
+</div>
+<div class="toolbar">
+<button class="tool" id="rules-open">Правила ↗</button>
+<button class="tool" id="export">Зберегти файл ↓</button>
+<button class="tool primary" id="import">Відкрити файл ↑</button>
+<input type="file" id="file-input" accept=".json,application/json" hidden>
+</div>
+</section>
+<div class="legend">
+<div class="legend-group">
+<span><i class="swatch" style="background:var(--red)"></i>Червоні · ходять першими</span>
+<span><i class="swatch" style="background:var(--blue)"></i>Сині · ходять другими</span>
+</div>
+<span>Оберіть фігуру → оберіть поле</span>
+</div>
+<div class="eyebrow overview-title">Огляд шести дошок · натисніть фігуру, щоб грати або дивитися</div>
+<section class="overview" id="overview" aria-label="Огляд шести дошок — мініатюри з можливістю гри"></section>
+<section class="boards" id="boards" aria-label="Шість незалежних шахових дошок"></section>
+</main>
+<footer class="footer">
+<div><strong>Можна закрити вкладку.</strong> Позиції та історія залишаться в цьому браузері.</div>
+<div>↶ ↷ Переглядайте ходи. Новий хід з минулого створює нову гілку.<br>Щоб зберегти попередню — спочатку скопіюйте її на іншу дошку.</div>
+</footer>
+</div>
+
+<dialog id="rules">
+<div class="dialog-head"><h2>Правила гри</h2><button class="dialog-close" aria-label="Закрити">×</button></div>
+<p>Це звичайні шахи для двох людей на одному пристрої, без комп’ютерного суперника. <span class="rule-label">Червоні грають за білих, сині — за чорних.</span></p>
+<ul>
+<li><strong>Мета:</strong> поставити мат королю суперника. Не можна робити хід, який залишає власного короля під шахом.</li>
+<li><strong>Пішак</strong> іде вперед на одне поле (з початкового — на два), б’є по діагоналі. На останній горизонталі перетворюється на ферзя, туру, слона або коня.</li>
+<li><strong>Кінь</strong> ходить літерою «Г» і перестрибує фігури. <strong>Слон</strong> — по діагоналі, <strong>тура</strong> — по вертикалі та горизонталі, <strong>ферзь</strong> — в усіх цих напрямках.</li>
+<li><strong>Король</strong> ходить на одне поле. Рокіровка дозволена, якщо король і відповідна тура не ходили, між ними немає фігур, а король не стоїть під шахом та не проходить через атаковане поле.</li>
+<li><strong>Взяття на проході:</strong> пішак може взяти сусіднього пішака, що щойно пройшов два поля, лише наступним ходом.</li>
+<li><strong>Нічия:</strong> пат, недостатній матеріал, триразове повторення позиції або 50 ходів обох сторін без руху пішака та взяття. Тут останні два випадки завершують гру автоматично.</li>
+</ul>
+<p><span class="rule-label">Для аналізу:</span> стрілки під дошкою повертають і повторюють ходи. Кнопка копіювання переносить усю історію на вибрану дошку; «Перевернути» змінює лише вигляд.</p>
+<p>Автозбереження працює локально. Очищення даних браузера видалить його. Файл збереження можна перенести на інший пристрій.</p>
+</dialog>
+
+<dialog id="promotion">
+<div class="dialog-head"><h2>Перетворення пішака</h2></div>
+<p>Оберіть нову фігуру.</p>
+<div class="promotion-options" id="promotion-options"></div>
+</dialog>
+
+<dialog id="edit-dialog">
+<div class="dialog-head"><h2 id="edit-title">Назва варіанта</h2><button class="dialog-close" aria-label="Закрити">×</button></div>
+<form id="edit-form">
+<div id="edit-content"></div>
+<div class="dialog-row"><button type="button" class="tool" id="edit-cancel">Скасувати</button><button class="tool primary" type="submit">Підтвердити</button></div>
+</form>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+const KEY='six-chess-uk-v1';
+const files='abcdefgh';
+const symbols={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+const names={k:'король',q:'ферзь',r:'тура',b:'слон',n:'кінь',p:'пішак'};
+const defaults=['Головна лінія','Варіант А','Варіант Б','Пошук переваги','Інша відповідь','Вільний аналіз'];
+const clone=x=>JSON.parse(JSON.stringify(x));
+const other=c=>c==='w'?'b':'w';
+const color=p=>p?p[0]:null;
+const inside=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
+const squareName=i=>files[i%8]+(8-Math.floor(i/8));
+function initial(){
+ const b=Array(64).fill(null),order='rnbqkbnr';
+ for(let c=0;c<8;c++){b[c]='b'+order[c];b[8+c]='bp';b[48+c]='wp';b[56+c]='w'+order[c];}
+ return {b,turn:'w',castle:{wK:true,wQ:true,bK:true,bQ:true},ep:null,half:0,full:1,last:null,label:''};
+}
+function makeBoard(i){return {name:defaults[i],flipped:false,history:[initial()],cursor:0};}
+let games=Array.from({length:6},(_,i)=>makeBoard(i));
+let selected=Array(6).fill(null),targets=Array.from({length:6},()=>[]);
+let saveAvailable=true;
+
+function validate(data){
+ if(!Array.isArray(data)||data.length!==6) return false;
+ return data.every(g=>g&&typeof g.name==='string'&&g.name.length<=80&&typeof g.flipped==='boolean'&&Array.isArray(g.history)&&g.history.length>0&&g.history.length<20000&&Number.isInteger(g.cursor)&&g.cursor>=0&&g.cursor<g.history.length&&g.history.every(s=>{
+  if(!s||!Array.isArray(s.b)||s.b.length!==64||!s.b.every(p=>p===null||/^[wb][kqrbnp]$/.test(p)))return false;
+  if(s.b.filter(p=>p==='wk').length!==1||s.b.filter(p=>p==='bk').length!==1)return false;
+  return ['w','b'].includes(s.turn)&&s.castle&&['wK','wQ','bK','bQ'].every(k=>typeof s.castle[k]==='boolean')&&(s.ep===null||Number.isInteger(s.ep)&&s.ep>=0&&s.ep<64)&&Number.isInteger(s.half)&&s.half>=0&&Number.isInteger(s.full)&&s.full>=1&&(s.last===null||Array.isArray(s.last)&&s.last.length===2&&s.last.every(x=>Number.isInteger(x)&&x>=0&&x<64))&&typeof s.label==='string';
+ }));
+}
+try{const raw=localStorage.getItem(KEY);if(raw){const data=JSON.parse(raw);if(validate(data))games=data;}}catch(e){saveAvailable=false;}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(games));saveAvailable=true;}catch(e){saveAvailable=false;}
+ const el=document.querySelector('#save-status');
+ el.querySelector('span:last-child').textContent=saveAvailable?'Збережено в цьому браузері':'Пам’ять недоступна · збережіть файл';
+ el.querySelector('.dot').style.background=saveAvailable?'var(--green)':'var(--red)';
+}
+function attacked(s,i,by){
+ const r=Math.floor(i/8),c=i%8,b=s.b;
+ const pawnRow=r+(by==='w'?1:-1);
+ for(const dc of [-1,1])if(inside(pawnRow,c+dc)&&b[pawnRow*8+c+dc]===by+'p')return true;
+ for(const [dr,dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]){
+  if(inside(r+dr,c+dc)&&b[(r+dr)*8+c+dc]===by+'n')return true;
+ }
+ for(const [dr,dc] of [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]]){
+  let rr=r+dr,cc=c+dc,dist=1;
+  while(inside(rr,cc)){
+   const p=b[rr*8+cc];
+   if(p){
+    if(color(p)===by&&(p[1]==='q'||(dr&&dc?p[1]==='b':p[1]==='r')||(dist===1&&p[1]==='k')))return true;
+    break;
+   }
+   rr+=dr;cc+=dc;dist++;
+  }
+ }
+ return false;
+}
+function inCheck(s,c){const k=s.b.indexOf(c+'k');return k<0||attacked(s,k,other(c));}
+function pseudo(s,from){
+ const p=s.b[from];if(!p)return [];
+ const side=p[0],type=p[1],r=Math.floor(from/8),c=from%8,moves=[];
+ const add=(to,extra={})=>{if(color(s.b[to])!==side&&s.b[to]?.[1]!=='k')moves.push({from,to,...extra});};
+ if(type==='p'){
+  const d=side==='w'?-1:1,start=side==='w'?6:1;
+  if(inside(r+d,c)&&!s.b[(r+d)*8+c]){
+   add((r+d)*8+c);
+   if(r===start&&!s.b[(r+2*d)*8+c])add((r+2*d)*8+c);
+  }
+  for(const dc of [-1,1]){
+   if(!inside(r+d,c+dc))continue;
+   const to=(r+d)*8+c+dc;
+   if(s.b[to]&&color(s.b[to])!==side)add(to);
+   else if(to===s.ep&&s.b[r*8+c+dc]===other(side)+'p')add(to,{enpassant:true});
+  }
+ }else if(type==='n'){
+  for(const [dr,dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]])if(inside(r+dr,c+dc))add((r+dr)*8+c+dc);
+ }else{
+  const dirs=type==='b'?[[-1,-1],[-1,1],[1,-1],[1,1]]:type==='r'?[[-1,0],[1,0],[0,-1],[0,1]]:[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+  for(const [dr,dc] of dirs){
+   let rr=r+dr,cc=c+dc;
+   while(inside(rr,cc)){const to=rr*8+cc;add(to);if(s.b[to]||type==='k')break;rr+=dr;cc+=dc;}
+  }
+  if(type==='k'){
+   const home=side==='w'?60:4,enemy=other(side);
+   if(from===home&&!inCheck(s,side)){
+    if(s.castle[side+'K']&&s.b[home+3]===side+'r'&&!s.b[home+1]&&!s.b[home+2]&&!attacked(s,home+1,enemy)&&!attacked(s,home+2,enemy))add(home+2,{castle:'K'});
+    if(s.castle[side+'Q']&&s.b[home-4]===side+'r'&&!s.b[home-1]&&!s.b[home-2]&&!s.b[home-3]&&!attacked(s,home-1,enemy)&&!attacked(s,home-2,enemy))add(home-2,{castle:'Q'});
+   }
+  }
+ }
+ return moves;
+}
+function apply(s,m,promotion='q'){
+ const n=clone(s),p=n.b[m.from],side=p[0],captured=n.b[m.to];
+ n.b[m.from]=null;n.b[m.to]=p;
+ if(m.enpassant)n.b[m.to+(side==='w'?8:-8)]=null;
+ if(m.castle){
+  const rookFrom=m.castle==='K'?m.from+3:m.from-4,rookTo=m.castle==='K'?m.from+1:m.from-1;
+  n.b[rookTo]=n.b[rookFrom];n.b[rookFrom]=null;
+ }
+ if(p[1]==='p'&&(Math.floor(m.to/8)===0||Math.floor(m.to/8)===7))n.b[m.to]=side+promotion;
+ if(p[1]==='k'){n.castle[side+'K']=false;n.castle[side+'Q']=false;}
+ for(const [i,key] of [[0,'bQ'],[7,'bK'],[56,'wQ'],[63,'wK']])if(m.from===i||m.to===i)n.castle[key]=false;
+ n.ep=p[1]==='p'&&Math.abs(m.to-m.from)===16?(m.to+m.from)/2:null;
+ n.half=p[1]==='p'||captured||m.enpassant?0:s.half+1;
+ n.full=s.full+(side==='b'?1:0);n.turn=other(side);n.last=[m.from,m.to];
+ const abbr={p:'',n:'К',b:'С',r:'Т',q:'Ф',k:'Кр'};
+ n.label=m.castle?(m.castle==='K'?'0–0':'0–0–0'):abbr[p[1]]+squareName(m.from)+(captured||m.enpassant?'×':'–')+squareName(m.to)+(n.b[m.to]!==p?'='+abbr[promotion]:'');
+ return n;
+}
+function legal(s,from){return pseudo(s,from).filter(m=>!inCheck(apply(s,m),s.turn));}
+function allLegal(s){const a=[];for(let i=0;i<64;i++)if(color(s.b[i])===s.turn)a.push(...legal(s,i));return a;}
+function insufficient(s){
+ const material=s.b.map((p,i)=>({p,i})).filter(x=>x.p&&x.p[1]!=='k');
+ if(!material.length)return true;
+ if(material.length===1&&['b','n'].includes(material[0].p[1]))return true;
+ if(material.every(x=>x.p[1]==='b')){
+  const shades=material.map(x=>(Math.floor(x.i/8)+x.i%8)%2);
+  return shades.every(x=>x===shades[0]);
+ }
+ return false;
+}
+function positionKey(s){
+ let ep=null;
+ if(s.ep!==null){
+  for(let i=0;i<64;i++)if(s.b[i]===s.turn+'p'&&legal(s,i).some(m=>m.enpassant)){ep=s.ep;break;}
+ }
+ return JSON.stringify([s.b,s.turn,s.castle,ep]);
+}
+function outcome(g){
+ const s=g.history[g.cursor],check=inCheck(s,s.turn),moves=allLegal(s);
+ if(!moves.length)return {ended:true,text:check?'Мат · '+(s.turn==='w'?'сині':'червоні')+' перемогли':'Нічия · пат',check};
+ if(insufficient(s))return {ended:true,text:'Нічия · недостатній матеріал',check};
+ if(s.half>=100)return {ended:true,text:'Нічия · правило 50 ходів',check};
+ const key=positionKey(s);
+ if(g.history.slice(0,g.cursor+1).filter(x=>positionKey(x)===key).length>=3)return {ended:true,text:'Нічия · повторення',check};
+ return {ended:false,text:(s.turn==='w'?'Хід червоних':'Хід синіх')+(check?' · шах':''),check};
+}
+const icons={
+ flip:'<path d="M4 6h12l-3-3M16 14H4l3 3M16 6v3M4 14v-3"/>',
+ copy:'<rect x="7" y="7" width="10" height="10" rx="1"/><path d="M13 7V3H3v10h4"/>',
+ reset:'<path d="M4 7a7 7 0 1 1-1 7M4 3v4h4"/>'
+};
+function initUI(){
+ const container=document.querySelector('#boards');container.innerHTML='';
+ games.forEach((g,i)=>{
+  const panel=document.createElement('article');panel.className='board-panel';panel.style.setProperty('--index',i);
+  panel.innerHTML=`<div class="board-heading"><div class="board-name"><span class="index">0${i+1}</span><button class="name rename" title="Змінити назву"></button></div><div class="board-actions">${[['flip','Перевернути дошку'],['copy','Скопіювати варіант'],['reset','Почати заново']].map(([a,t])=>`<button class="icon-button" data-action="${a}" title="${t}" aria-label="${t}"><svg viewBox="0 0 20 20" aria-hidden="true">${icons[a]}</svg></button>`).join('')}</div></div><div class="board-wrap"><div class="chessboard" aria-label="Шахова дошка ${i+1}"></div></div><div class="board-bottom"><div class="status" aria-live="polite"><i class="turn-dot"></i><span></span></div><div class="history-nav"><button class="nav-button prev" title="Попередній хід" aria-label="Попередній хід">←</button><span class="counter"></span><button class="nav-button next" title="Наступний хід" aria-label="Наступний хід">→</button></div></div><div class="move-line"></div>`;
+  container.append(panel);
+  panel.querySelector('.rename').onclick=()=>editName(i);
+  panel.querySelector('[data-action="flip"]').onclick=()=>{g.flipped=!g.flipped;save();render(i);};
+  panel.querySelector('[data-action="copy"]').onclick=()=>copyGame(i);
+  panel.querySelector('[data-action="reset"]').onclick=()=>resetGame(i);
+  panel.querySelector('.prev').onclick=()=>navigate(i,-1);
+  panel.querySelector('.next').onclick=()=>navigate(i,1);
+  render(i);
+ });
+ const overview=document.querySelector('#overview');overview.innerHTML='';
+ [['6 у ряд','6'],['По 2 у ряд','2'],['По 1 у ряд','1']].forEach(([label,cols])=>{
+  const group=document.createElement('section');group.className='ov-group ov-cols-'+cols;
+  const head=document.createElement('div');head.className='eyebrow';head.textContent=label;
+  const grid=document.createElement('div');grid.className='ov-grid';
+  group.append(head,grid);overview.append(group);
+  games.forEach((g,i)=>{
+   const mini=document.createElement('div');mini.className='mini';mini.dataset.game=i;
+   mini.innerHTML=`<div class="mini-head"><span class="idx">0${i+1}</span><span class="mini-name"></span></div><div class="mini-board" role="group" aria-label="Міні-дошка ${i+1}"></div><div class="mini-foot"><button class="mini-nav prev" type="button" title="Попередній хід" aria-label="Попередній хід">←</button><span class="mini-counter"></span><button class="mini-nav next" type="button" title="Наступний хід" aria-label="Наступний хід">→</button></div>`;
+   grid.append(mini);
+   mini.querySelector('.prev').onclick=()=>navigate(i,-1);
+   mini.querySelector('.next').onclick=()=>navigate(i,1);
+  });
+ });
+ games.forEach((g,i)=>renderMini(i));
+}
+function drawBoard(i,board,opts){
+ const g=games[i],s=g.history[g.cursor],result=outcome(g);
+ board.innerHTML='';
+ for(let pos=0;pos<64;pos++){
+  const index=g.flipped?63-pos:pos,r=Math.floor(index/8),c=index%8,p=s.b[index];
+  const el=document.createElement('button');
+  el.type='button';
+  el.className='square'+((r+c)%2?' yellow':'');
+  el.setAttribute('aria-label',squareName(index)+(p?' · '+(p[0]==='w'?'червоний ':'синій ')+names[p[1]]:' · порожнє поле'));
+  if(s.last?.includes(index))el.classList.add('last');
+  if(selected[i]===index){el.classList.add('selected');el.setAttribute('aria-pressed','true');}
+  if(targets[i].some(m=>m.to===index)){el.classList.add('target');if(p)el.classList.add('capture');}
+  if(p===s.turn+'k'&&result.check)el.classList.add('check');
+  if(p){const piece=document.createElement('span');piece.className='piece '+p[0];piece.textContent=symbols[p[1]];piece.setAttribute('aria-hidden','true');el.append(piece);}
+  if(!(opts&&opts.mini)){
+   if(pos%8===0){const l=document.createElement('span');l.className='coord rank';l.textContent=8-r;el.append(l);}
+   if(pos>=56){const l=document.createElement('span');l.className='coord file';l.textContent=files[c];el.append(l);}
+  }
+  el.onclick=()=>clickSquare(i,index);
+  board.append(el);
+ }
+}
+function renderMini(i){
+ const g=games[i];
+ document.querySelectorAll('.mini[data-game="'+i+'"]').forEach(mini=>{
+  mini.querySelector('.mini-name').textContent=g.name;
+  drawBoard(i,mini.querySelector('.mini-board'),{mini:true});
+  const c=mini.querySelector('.mini-counter');if(c)c.textContent=g.cursor+' / '+(g.history.length-1);
+  const p=mini.querySelector('.prev'),n=mini.querySelector('.next');
+  if(p)p.disabled=g.cursor===0;
+  if(n)n.disabled=g.cursor===g.history.length-1;
+ });
+}
+function render(i){
+ const g=games[i],s=g.history[g.cursor],panel=document.querySelectorAll('.board-panel')[i],board=panel.querySelector('.chessboard'),result=outcome(g);
+ panel.querySelector('.name').textContent=g.name;
+ drawBoard(i,board);
+ panel.querySelector('.status span').textContent=result.text;
+ panel.querySelector('.turn-dot').classList.toggle('blue',s.turn==='b');
+ panel.querySelector('.counter').textContent=g.cursor+' / '+(g.history.length-1);
+ panel.querySelector('.prev').disabled=g.cursor===0;
+ panel.querySelector('.next').disabled=g.cursor===g.history.length-1;
+ const start=Math.max(1,g.cursor-4);
+ panel.querySelector('.move-line').textContent=g.cursor?g.history.slice(start,g.cursor+1).map((x,j)=>`${Math.ceil((start+j)/2)}${(start+j)%2?' .':' …'} ${x.label}`).join('   '):'Початкова позиція · готова до гри';
+ renderMini(i);
+}
+function clearSelection(i){selected[i]=null;targets[i]=[];}
+function navigate(i,delta){
+ const g=games[i];g.cursor=Math.max(0,Math.min(g.history.length-1,g.cursor+delta));clearSelection(i);save();render(i);
+}
+let pendingPromotion=null;
+function clickSquare(i,index){
+ const g=games[i],s=g.history[g.cursor];
+ if(outcome(g).ended){toast('Гру завершено. Поверніться до попереднього ходу для аналізу.');return;}
+ const move=targets[i].find(m=>m.to===index);
+ if(move){
+  if(s.b[move.from][1]==='p'&&(index<8||index>=56)){
+   pendingPromotion={i,move};
+   const options=document.querySelector('#promotion-options');options.innerHTML='';
+   for(const type of ['q','r','b','n']){
+    const btn=document.createElement('button');btn.textContent=symbols[type];btn.style.color=s.turn==='w'?'var(--red)':'var(--blue)';btn.setAttribute('aria-label',names[type]);
+    btn.onclick=()=>{document.querySelector('#promotion').close();pendingPromotion=null;commit(i,move,type);};options.append(btn);
+   }
+   document.querySelector('#promotion').showModal();
+  }else commit(i,move);
+ }else if(color(s.b[index])===s.turn){
+  if(selected[i]===index)clearSelection(i);else{selected[i]=index;targets[i]=legal(s,index);}
+  render(i);
+ }else{clearSelection(i);render(i);}
+}
+function commit(i,move,promotion){
+ const g=games[i],next=apply(g.history[g.cursor],move,promotion);
+ g.history=g.history.slice(0,g.cursor+1);g.history.push(next);g.cursor++;
+ if(inCheck(next,next.turn))next.label+=allLegal(next).length?'+':'#';
+ clearSelection(i);save();render(i);
+}
+let editAction=null;
+function openEdit(title,element,action){
+ document.querySelector('#edit-title').textContent=title;
+ const content=document.querySelector('#edit-content');content.replaceChildren(element);editAction=action;
+ document.querySelector('#edit-dialog').showModal();
+ setTimeout(()=>element.focus(),30);
+}
+function editName(i){
+ const input=document.createElement('input');input.className='dialog-input';input.value=games[i].name;input.maxLength=80;input.required=true;input.setAttribute('aria-label','Назва варіанта');
+ openEdit('Назва варіанта',input,()=>{const value=input.value.trim();if(!value)return false;games[i].name=value;save();render(i);});
+}
+function copyGame(i){
+ const select=document.createElement('select');select.className='dialog-input';select.setAttribute('aria-label','Дошка призначення');
+ games.forEach((g,j)=>{if(i!==j){const option=document.createElement('option');option.value=j;option.textContent=`0${j+1} · ${g.name}`;select.append(option);}});
+ const wrap=document.createElement('div');
+ const p=document.createElement('p');p.textContent='Оберіть дошку. Її поточний варіант буде замінено копією всієї історії, включно з майбутніми ходами.';
+ wrap.append(p,select);
+ openEdit('Копія варіанта',wrap,()=>{
+  const j=Number(select.value);games[j]=clone(games[i]);games[j].name=games[i].name+' · копія';games[j].name=games[j].name.slice(0,80);clearSelection(j);save();initUI();toast('Варіант скопійовано на дошку 0'+(j+1));
+ });
+}
+function resetGame(i){
+ const p=document.createElement('p');p.textContent='Повернути дошку 0'+(i+1)+' до початкової позиції? Уся її історія буде видалена. Інші дошки залишаться без змін.';
+ openEdit('Новий початок',p,()=>{const name=games[i].name,flipped=games[i].flipped;games[i]=makeBoard(i);games[i].name=name;games[i].flipped=flipped;clearSelection(i);save();initUI();});
+}
+document.querySelector('#edit-form').onsubmit=e=>{e.preventDefault();if(editAction&&editAction()===false)return;document.querySelector('#edit-dialog').close();};
+document.querySelector('#edit-cancel').onclick=()=>document.querySelector('#edit-dialog').close();
+document.querySelectorAll('.dialog-close').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close());
+document.querySelector('#rules-open').onclick=()=>document.querySelector('#rules').showModal();
+document.querySelector('#promotion').addEventListener('cancel',()=>{pendingPromotion=null;});
+let toastTimer;
+function toast(text){const el=document.querySelector('#toast');el.textContent=text;el.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('visible'),3600);}
+document.querySelector('#export').onclick=()=>{
+ const blob=new Blob([JSON.stringify({app:'six-chess',version:1,boards:games},null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='shist-doshok-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Файл з усіма варіантами збережено');
+};
+document.querySelector('#import').onclick=()=>document.querySelector('#file-input').click();
+document.querySelector('#file-input').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  if(file.size>15*1024*1024)throw Error();
+  const data=JSON.parse(await file.text());
+  if(data.app!=='six-chess'||data.version!==1||!validate(data.boards))throw Error();
+  const p=document.createElement('p');p.textContent='Замінити всі шість дошок варіантами з файла «'+file.name+'»? За потреби спочатку збережіть поточні дошки.';
+  openEdit('Відкрити збереження',p,()=>{games=clone(data.boards);selected=Array(6).fill(null);targets=Array.from({length:6},()=>[]);save();initUI();toast('Усі шість дошок відновлено');});
+ }catch(error){toast('Не вдалося відкрити файл. Оберіть коректне збереження цієї лабораторії.');}
+ e.target.value='';
+};
+window.addEventListener('pagehide',save);
+initUI();save();
+</script>
+</body>
+</html>
+```
